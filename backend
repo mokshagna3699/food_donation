@@ -1,0 +1,90 @@
+ **1. User Management Module**
+CREATE TABLE Users (
+user_id INT PRIMARY KEY AUTO_INCREMENT,
+name VARCHAR(100) NOT NULL,
+email VARCHAR(100) UNIQUE NOT NULL,
+password VARCHAR(255) NOT NULL,
+phone VARCHAR(15),
+address VARCHAR(255),
+role ENUM('donor', 'receiver', 'admin') DEFAULT 'receiver',
+created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+-- **2. Donation Management Module**
+CREATE TABLE Donations (
+donation_id INT PRIMARY KEY AUTO_INCREMENT,
+donor_id INT,
+food_type VARCHAR(100) NOT NULL,
+quantity INT NOT NULL,
+pickup_location VARCHAR(255) NOT NULL,
+expiration_date DATE,
+status ENUM('available', 'received') DEFAULT 'available',
+created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+FOREIGN KEY (donor_id) REFERENCES Users(user_id)
+);
+-- **3. Receiving Management Module**
+CREATE TABLE Received_Donations (
+receive_id INT PRIMARY KEY AUTO_INCREMENT,
+receiver_id INT,
+donation_id INT,
+received_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+FOREIGN KEY (receiver_id) REFERENCES Users(user_id),
+FOREIGN KEY (donation_id) REFERENCES Donations(donation_id)
+);
+-- **4. Google Maps Integration Module**
+-- No specific table needed, managed with Google Maps API integration.
+-- **5. History and Tracking Module**
+CREATE TABLE Donation_History (
+history_id INT PRIMARY KEY AUTO_INCREMENT,
+donation_id INT,
+donor_id INT,
+receiver_id INT,
+food_type VARCHAR(100),
+24
+quantity INT,
+donation_date TIMESTAMP,
+FOREIGN KEY (donation_id) REFERENCES Donations(donation_id),
+FOREIGN KEY (donor_id) REFERENCES Users(user_id),
+FOREIGN KEY (receiver_id) REFERENCES Users(user_id)
+);
+-- **6. Notification and Communication Module**
+CREATE TABLE Notifications (
+notification_id INT PRIMARY KEY AUTO_INCREMENT,
+user_id INT,
+message TEXT,
+is_read BOOLEAN DEFAULT FALSE,
+sent_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+FOREIGN KEY (user_id) REFERENCES Users(user_id)
+);
+-- **7. Feedback and Rating Module**
+CREATE TABLE Feedback (
+feedback_id INT PRIMARY KEY AUTO_INCREMENT,
+user_id INT,
+donation_id INT,
+rating INT CHECK (rating BETWEEN 1 AND 5),
+comments TEXT,
+created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+FOREIGN KEY (user_id) REFERENCES Users(user_id),
+FOREIGN KEY (donation_id) REFERENCES Donations(donation_id)
+);
+-- **8. Admin Management Module**
+-- Admin users are included in the Users table with the 'role' column set to 'admin'.
+-- **9. UI and UX Module**
+-- No SQL required, handled through frontend.
+-- **10. Reporting and Analytics Module**
+-- Query to retrieve total donations made:
+SELECT COUNT(*) AS total_donations FROM Donations;
+-- Query to retrieve most popular food type:
+SELECT food_type, COUNT(*) AS count
+FROM Donations
+GROUP BY food_type
+ORDER BY count DESC
+LIMIT 1;
+-- Query to retrieve the number of users by role:
+SELECT role, COUNT(*) AS user_count
+25
+FROM Users
+GROUP BY role;
+-- Query to retrieve feedback summary for each donation:
+SELECT donation_id, AVG(rating) AS avg_rating, COUNT(*) AS feedback_count
+FROM Feedback
+GROUP BY donation_id
